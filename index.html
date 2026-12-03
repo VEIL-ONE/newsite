@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Muse Showcase — The Audition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --accent: #e4572e;
+        --accent-ink: #ffffff;
+        --bg: #f7f5f1;
+        --surface: #ffffff;
+        --surface-2: #efece6;
+        --ink: #17150f;
+        --ink-soft: #4c483e;
+        --line: #d9d4c9;
+        --good: #1d7a4f;
+        --radius: 14px;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12110d;
+          --surface: #1c1a15;
+          --surface-2: #26231c;
+          --ink: #f2efe7;
+          --ink-soft: #b3ad9f;
+          --line: #38342a;
+          --good: #4cc38a;
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, sans-serif;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- Hero ---------- */
+      .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+      #heroCanvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; pointer-events: none; }
+      .hero-inner { position: relative; padding: 84px 0 64px; }
+      .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 40px; }
+      .brand { font-family: "IBM Plex Mono", monospace; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+      .brand b { color: var(--accent); font-weight: 600; }
+      .clock { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--ink-soft); }
+      .clock b { color: var(--ink); font-weight: 600; }
+      h1.hero-title {
+        font-size: clamp(44px, 8.5vw, 96px);
+        line-height: .98;
+        letter-spacing: -0.03em;
+        font-weight: 900;
+        margin: 0 0 22px;
+        max-width: 12ch;
+      }
+      h1.hero-title .accent { color: var(--accent); }
+      .hero-sub { font-size: clamp(17px, 2.4vw, 21px); color: var(--ink-soft); max-width: 56ch; margin: 0 0 34px; }
+      .hero-sub b { color: var(--ink); }
+      .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        font: inherit; font-weight: 600; font-size: 15px;
+        border-radius: 999px; padding: 10px 22px; cursor: pointer;
+        border: 1px solid var(--ink); background: var(--ink); color: var(--bg);
+        text-decoration: none; transition: transform .15s ease, background .15s ease, color .15s ease;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn.ghost { background: transparent; color: var(--ink); }
+      .btn.accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.small { padding: 6px 16px; font-size: 14px; }
+      .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+
+      .theme-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 40px; }
+      .theme-bar span { font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+      .swatch { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+      .swatch[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+
+      .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 48px; }
+      .hero-stat { background: var(--surface); padding: 18px 20px; }
+      .hero-stat .num { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+      .hero-stat .num em { font-style: normal; color: var(--accent); }
+      .hero-stat .lbl { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+
+      /* ---------- Nav ---------- */
+      nav.toc { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+      nav.toc .wrap { display: flex; gap: 4px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+      nav.toc a { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--ink-soft); text-decoration: none; padding: 10px 12px; white-space: nowrap; border-radius: 8px; }
+      nav.toc a:hover { color: var(--ink); background: var(--surface-2); }
+
+      /* ---------- Sections ---------- */
+      section.lab { padding: 72px 0; border-bottom: 1px solid var(--line); }
+      .lab-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
+      .lab-num { font-family: "IBM Plex Mono", monospace; font-size: 14px; color: var(--accent); font-weight: 600; }
+      h2 { font-size: clamp(28px, 4.5vw, 42px); letter-spacing: -0.02em; font-weight: 800; margin: 0; line-height: 1.1; }
+      .lab-lede { color: var(--ink-soft); max-width: 62ch; margin: 0 0 30px; font-size: 16.5px; }
+      .lab-lede b { color: var(--ink); }
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+      .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+      .controls label { font-size: 14px; color: var(--ink-soft); display: inline-flex; align-items: center; gap: 8px; min-height: 2.5rem; }
+      input[type="range"] { accent-color: var(--accent); min-height: 2.5rem; }
+      select, input[type="text"], textarea {
+        font: inherit; color: var(--ink); background: var(--surface);
+        border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px;
+      }
+      canvas.stage { display: block; width: 100%; border-radius: 10px; background: var(--surface-2); touch-action: none; }
+      .hint { font-size: 13.5px; color: var(--ink-soft); margin-top: 12px; }
+      .readout { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--ink-soft); }
+      .readout b { color: var(--accent); }
+
+      /* sequencer */
+      .seq-grid { display: grid; grid-template-columns: 64px repeat(8, 1fr); gap: 6px; align-items: center; }
+      .seq-grid .rowlbl { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .08em; }
+      .step { height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; padding: 0; }
+      .step.on { background: var(--accent); border-color: var(--accent); }
+      .step.playing { outline: 2px solid var(--ink); outline-offset: 1px; }
+      .keys { display: flex; gap: 4px; margin-top: 18px; }
+      .key { flex: 1; height: 92px; border-radius: 0 0 8px 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); font-family: "IBM Plex Mono", monospace; font-size: 12px; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; }
+      .key:active, .key.hit { background: var(--accent); color: var(--accent-ink); }
+
+      /* chart */
+      .chart-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+      .tab { font: inherit; font-weight: 600; font-size: 14px; border-radius: 999px; padding: 8px 18px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); cursor: pointer; }
+      .tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .bar-row { display: grid; grid-template-columns: 150px 1fr 76px; gap: 12px; align-items: center; padding: 7px 0; }
+      .bar-row .name { font-weight: 600; font-size: 14.5px; }
+      .bar-row .name small { display: block; font-weight: 400; color: var(--ink-soft); font-size: 12.5px; }
+      .bar-track { height: 26px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+      .bar-fill { height: 100%; background: var(--accent); border-radius: 6px; width: 0; transition: width .8s cubic-bezier(.22,.8,.3,1); }
+      .bar-row .val { font-family: "IBM Plex Mono", monospace; font-size: 13.5px; text-align: right; }
+      @media (max-width: 560px) { .bar-row { grid-template-columns: 104px 1fr 62px; gap: 8px; } .bar-row .name { font-size: 13px; } }
+
+      /* snake */
+      .snake-wrap { display: grid; grid-template-columns: 1fr 240px; gap: 22px; }
+      @media (max-width: 760px) { .snake-wrap { grid-template-columns: 1fr; } }
+      #snakeCanvas { aspect-ratio: 1 / 1; max-width: 480px; margin: 0 auto; }
+      .score-box { text-align: center; padding: 18px; background: var(--surface-2); border-radius: 10px; margin-bottom: 14px; }
+      .score-box .big { font-size: 40px; font-weight: 800; line-height: 1; }
+      .dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 6px; justify-content: center; margin-top: 14px; }
+      .dpad button { border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 18px; cursor: pointer; color: var(--ink); }
+      .dpad .blank { visibility: hidden; }
+
+      /* words */
+      .words-wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; }
+      @media (max-width: 760px) { .words-wrap { grid-template-columns: 1fr; } }
+      textarea#wordInput { width: 100%; min-height: 220px; resize: vertical; line-height: 1.6; }
+      .stat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+      .stat-cell { background: var(--surface); padding: 12px 14px; }
+      .stat-cell .v { font-size: 22px; font-weight: 800; line-height: 1.1; }
+      .stat-cell .k { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; font-family: "IBM Plex Mono", monospace; }
+      .topwords { margin-top: 16px; font-size: 14.5px; }
+      .topwords .chip { display: inline-block; background: var(--surface-2); border-radius: 999px; padding: 3px 12px; margin: 0 6px 8px 0; font-family: "IBM Plex Mono", monospace; font-size: 13px; }
+
+      /* chat */
+      .chat-box { display: flex; flex-direction: column; height: 430px; }
+      .chat-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 12px; }
+      .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.5; }
+      .msg.bot { background: var(--surface-2); align-self: flex-start; border-bottom-left-radius: 4px; }
+      .msg.user { background: var(--accent); color: var(--accent-ink); align-self: flex-end; border-bottom-right-radius: 4px; }
+      .msg.typing { color: var(--ink-soft); font-style: italic; }
+      .chat-chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+      .chip-btn { font: inherit; font-size: 13.5px; font-weight: 500; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px; cursor: pointer; min-height: 2.25rem; }
+      .chip-btn:hover { border-color: var(--accent); color: var(--accent); }
+      .chat-form { display: flex; gap: 8px; }
+      .chat-form input { flex: 1; }
+
+      /* capabilities */
+      .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+      .cap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+      .cap h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.01em; }
+      .cap p { margin: 0; color: var(--ink-soft); font-size: 14.5px; }
+      .cap .tag { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 10px; }
+
+      /* finale */
+      .finale { padding: 72px 0 84px; text-align: center; }
+      .finale h2 { max-width: 20ch; margin: 0 auto 16px; }
+      .finale p { color: var(--ink-soft); max-width: 58ch; margin: 0 auto 28px; }
+      footer { padding: 28px 0 40px; }
+      footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; font-family: "IBM Plex Mono", monospace; font-size: 12.5px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 22px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .bar-fill { transition: none; }
+        .btn:hover { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= HERO ================= -->
+    <header class="hero">
+      <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="wrap hero-inner">
+        <div class="hero-top">
+          <div class="brand">Muse <b>·</b> The Audition</div>
+          <div class="clock">Your time <b id="clock">--:--:--</b> · <span id="dateline"></span></div>
+        </div>
+        <h1 class="hero-title">One page.<br />Every trick <span class="accent">I know.</span></h1>
+        <p class="hero-sub">You asked for full potential, so nothing here is a screenshot or a promise. <b>Every demo on this page actually runs</b> — draw generative art, play a step sequencer, interrogate real data, beat a game, analyse prose, and cross-examine a working chat demo. Then judge the audition.</p>
+        <div class="hero-actions">
+          <a class="btn accent" href="#lab-art">Start the tour ↓</a>
+          <a class="btn ghost" href="#capabilities">Skip to the CV</a>
+        </div>
+        <div class="theme-bar" role="group" aria-label="Accent colour">
+          <span>Restyle me live →</span>
+          <button class="swatch" data-accent="#e4572e" style="background:#e4572e" aria-pressed="true" aria-label="Vermillion accent"></button>
+          <button class="swatch" data-accent="#0e7c66" style="background:#0e7c66" aria-pressed="false" aria-label="Teal accent"></button>
+          <button class="swatch" data-accent="#2456c8" style="background:#2456c8" aria-pressed="false" aria-label="Cobalt accent"></button>
+          <button class="swatch" data-accent="#b97d0a" style="background:#b97d0a" aria-pressed="false" aria-label="Amber accent"></button>
+          <button class="swatch" data-accent="#8a2f6b" style="background:#8a2f6b" aria-pressed="false" aria-label="Plum accent"></button>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="num" data-count="6">0</div><div class="lbl">Working demos on this page</div></div>
+          <div class="hero-stat"><div class="num"><span data-count="1">0</span> <em>file</em></div><div class="lbl">The whole site — HTML, CSS &amp; JS in a single index.html</div></div>
+          <div class="hero-stat"><div class="num" data-count="0">0</div><div class="lbl">Servers, logins or tracking involved</div></div>
+          <div class="hero-stat"><div class="num"><span data-count="100">0</span><em>%</em></div><div class="lbl">Runs in your browser, phone or desktop</div></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="On this page">
+      <div class="wrap">
+        <a href="#lab-art">01 Art</a>
+        <a href="#lab-sound">02 Sound</a>
+        <a href="#lab-data">03 Data</a>
+        <a href="#lab-play">04 Play</a>
+        <a href="#lab-words">05 Words</a>
+        <a href="#lab-chat">06 Chat</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#verdict">Verdict</a>
+      </div>
+    </nav>
+
+    <!-- ================= 01 GENERATIVE ART ================= -->
+    <section class="lab" id="lab-art">
+      <div class="wrap">
+        <div class="lab-head"><span class="lab-num">01 / CANVAS</span><h2>Generative art, drawn by your hand</h2></div>
+        <p class="lab-lede">Move your pointer or finger across the canvas — each stroke is a ribbon of particles with its own physics, hue drift and fade. This is the same canvas technology behind <b>data visualisations, games and interactive diagrams</b>. Press <b>Auto-pilot</b> and it paints on its own.</p>
+        <div class="panel">
+          <canvas id="artCanvas" class="stage" height="380" aria-label="Generative art canvas. Move your pointer to draw."></canvas>
+          <div class="controls">
+            <label>Hue <input type="range" id="hueRange" min="0" max="360" value="18" /></label>
+            <label>Flow <input type="range" id="flowRange" min="1" max="10" value="5" /></label>
+            <button class="btn small" id="autoBtn" aria-pressed="false">Auto-pilot</button>
+            <button class="btn small ghost" id="artClear">Clear canvas</button>
+            <button class="btn small ghost" id="artSave">Download PNG</button>
+            <span class="readout">particles: <b id="particleCount">0</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 02 SOUND ================= -->
+    <section class="lab" id="lab-sound">
+      <div class="wrap">
+        <div class="lab-head"><span class="lab-num">02 / AUDIO</span><h2>A drum machine &amp; synth, synthesised live</h2></div>
+        <p class="lab-lede">No audio files exist anywhere in this page. Every kick, hat and note below is <b>generated from raw oscillators and noise</b> by the Web Audio API, in real time. Toggle the grid, press play, then play the keys.</p>
+        <div class="panel">
+          <div class="seq-grid" id="seqGrid" role="group" aria-label="Step sequencer grid"></div>
+          <div class="controls">
+            <button class="btn small accent" id="seqPlay" aria-pressed="false">▶ Play loop</button>
+            <label>Tempo <input type="range" id="tempo" min="70" max="160" value="112" /> <span class="readout"><b id="tempoVal">112</b> BPM</span></label>
+            <button class="btn small ghost" id="seqRandom">Surprise me</button>
+            <button class="btn small ghost" id="seqClear">Clear</button>
+          </div>
+          <div class="keys" id="piano" role="group" aria-label="Piano keys"></div>
+          <p class="hint">Keys C–C, one octave. On a keyboard, A W S E D F T G Y H U J K also play. Sound starts on your first tap — browsers require a gesture before audio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 03 DATA ================= -->
+    <section class="lab" id="lab-data">
+      <div class="wrap">
+        <div class="lab-head"><span class="lab-num">03 / DATA</span><h2>Real numbers, honestly charted</h2></div>
+        <p class="lab-lede">Three datasets of <b>real, checkable facts</b> — no invented statistics. Switch between them and watch the scale, labels and units change with the data. This is the discipline behind every chart, report and dashboard I build: axes that tell the truth.</p>
+        <div class="panel">
+          <div class="chart-tabs" role="group" aria-label="Dataset">
+            <button class="tab" data-set="mountains" aria-pressed="true">Tallest mountains</button>
+            <button class="tab" data-set="rivers" aria-pressed="false">Longest rivers</button>
+            <button class="tab" data-set="buildings" aria-pressed="false">Tallest buildings</button>
+          </div>
+          <div id="chartBody"></div>
+          <p class="hint" id="chartSource"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 04 PLAY ================= -->
+    <section class="lab" id="lab-play">
+      <div class="wrap">
+        <div class="lab-head"><span class="lab-num">04 / PLAY</span><h2>Snake — a complete little game</h2></div>
+        <p class="lab-lede">Game loop, collision detection, scoring, speed ramping and touch controls, in about eighty lines. Proof that <b>interactive tools, simulators and training exercises</b> are all on the table. Eat, grow, don't bite yourself.</p>
+        <div class="panel">
+          <div class="snake-wrap">
+            <div>
+              <canvas id="snakeCanvas" class="stage" width="480" height="480" aria-label="Snake game board"></canvas>
+              <div class="dpad" aria-hidden="false">
+                <span class="blank"></span>
+                <button data-dir="up" aria-label="Move up">↑</button>
+                <span class="blank"></span>
+                <button data-dir="left" aria-label="Move left">←</button>
+                <span class="blank"></span>
+                <button data-dir="right" aria-label="Move right">→</button>
+                <span class="blank"></span>
+                <button data-dir="down" aria-label="Move down">↓</button>
+                <span class="blank"></span>
+              </div>
+            </div>
+            <div>
+              <div class="score-box"><div class="big" id="snakeScore">0</div><div class="hint" style="margin:0">points · best <b id="snakeBest">0</b></div></div>
+              <button class="btn accent" id="snakeStart" style="width:100%; justify-content:center">Start game</button>
+              <p class="hint" id="snakeMsg">Arrow keys, WASD, swipe, or the pad. Speed rises every 5 apples.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 05 WORDS ================= -->
+    <section class="lab" id="lab-words">
+      <div class="wrap">
+        <div class="lab-head"><span class="lab-num">05 / WORDS</span><h2>A writing lab that reads as you type</h2></div>
+        <p class="lab-lede">Live text analysis — counts, reading time, sentence length and a Flesch reading-ease score — computed on every keystroke. It's a small taste of the <b>editing, summarising and document work</b> I do at full scale. Try editing the sample, or paste your own writing.</p>
+        <div class="panel">
+          <div class="words-wrap">
+            <div>
+              <label for="wordInput" style="display:block; font-weight:600; margin-bottom:8px">Your text</label>
+              <textarea id="wordInput">The best pages on the web do not shout. They load fast, say one thing clearly, and then prove it. This little box is doing exactly that: while you read these words, the page is counting them, timing them, and scoring how easy they are to follow. Delete this paragraph and write your own. Watch the numbers keep up with you, letter by letter, because that is what good tools do — they keep up, quietly, and never ask you to wait.</textarea>
+              <div class="controls">
+                <button class="btn small ghost" id="wordSample">Restore sample</button>
+                <button class="btn small ghost" id="wordClear">Clear</button>
+              </div>
+            </div>
+            <div>
+              <div class="stat-list">
+                <div class="stat-cell"><div class="v" id="stWords">0</div><div class="k">Words</div></div>
+                <div class="stat-cell"><div class="v" id="stChars">0</div><div class="k">Characters</div></div>
+                <div class="stat-cell"><div class="v" id="stSent">0</div><div class="k">Sentences</div></div>
+                <div class="stat-cell"><div class="v" id="stRead">0s</div><div class="k">Reading time</div></div>
+                <div class="stat-cell"><div class="v" id="stAvg">0</div><div class="k">Words / sentence</div></div>
+                <div class="stat-cell"><div class="v" id="stFlesch">–</div><div class="k">Reading ease</div></div>
+              </div>
+              <div class="topwords"><span class="readout">MOST USED</span><div id="topWords" style="margin-top:8px"></div></div>
+              <p class="hint" id="fleschNote"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 06 CHAT ================= -->
+    <section class="lab" id="lab-chat">
+      <div class="wrap">
+        <div class="lab-head"><span class="lab-num">06 / CONVERSATION</span><h2>Cross-examine the demo</h2></div>
+        <p class="lab-lede">A small scripted assistant that runs entirely in this page — it understands questions about <b>what Muse can do, what things cost in effort, and how this page was built</b>, and it will honestly tell you when a question is beyond its script. Ask it something awkward.</p>
+        <div class="panel">
+          <div class="chat-box">
+            <div class="chat-log" id="chatLog" aria-live="polite"></div>
+            <div class="chat-chips" id="chatChips"></div>
+            <form class="chat-form" id="chatForm">
+              <input type="text" id="chatInput" placeholder="Ask about capabilities, this page, or what to build next…" autocomplete="off" aria-label="Your question" />
+              <button class="btn accent" type="submit">Ask</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CAPABILITIES ================= -->
+    <section class="lab" id="capabilities">
+      <div class="wrap">
+        <div class="lab-head"><span class="lab-num">THE CV</span><h2>Beyond this page</h2></div>
+        <p class="lab-lede">The demos above are the visible fraction. In a normal working day I also do the following — connected to your real accounts and files, with your approval on anything that leaves the machine.</p>
+        <div class="cap-grid">
+          <div class="cap"><span class="tag">Research</span><h3>Live web research</h3><p>Search, read and cross-check sources, then hand back a brief with citations — prices, schedules, listings and facts verified at the source, not recalled from memory.</p></div>
+          <div class="cap"><span class="tag">Documents</span><h3>Docs, sheets &amp; decks</h3><p>Draft, edit and restructure documents, spreadsheets and presentations; pull findings out of PDFs and long files with the page or figure they came from.</p></div>
+          <div class="cap"><span class="tag">Building</span><h3>Sites &amp; tools like this one</h3><p>Design and build complete web pages and small apps — design, code, charts, maps, games and media — then verify them in a real browser before handing over.</p></div>
+          <div class="cap"><span class="tag">Media</span><h3>Images, audio &amp; video</h3><p>Generate and edit images, narrate text in recorded speech, produce short videos and podcasts, and transcribe recordings into clean, usable text.</p></div>
+          <div class="cap"><span class="tag">Everyday admin</span><h3>Email, calendar &amp; messages</h3><p>Triage inboxes, draft and send with your approval, schedule across timezones, follow up after meetings, and keep tasks and reminders moving.</p></div>
+          <div class="cap"><span class="tag">Life logistics</span><h3>Travel, shopping &amp; planning</h3><p>Compare flights, hotels, restaurants and products by true total cost; build budgets and debt-repayment plans; plan trips end to end.</p></div>
+          <div class="cap"><span class="tag">Data</span><h3>Analysis &amp; visualisation</h3><p>Reconcile numbers, spot the pattern, and present it in charts whose axes you'd trust — the same discipline as the data lab above.</p></div>
+          <div class="cap"><span class="tag">Judgement</span><h3>Honesty about limits</h3><p>If data is missing, a source is stale or a task needs a real account action, I say so plainly instead of inventing a plausible answer. Failed results get reported as failed.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VERDICT ================= -->
+    <section class="finale" id="verdict">
+      <div class="wrap">
+        <div class="lab-num" style="margin-bottom:14px">THE VERDICT</div>
+        <h2>That's the audition. The job can be anything.</h2>
+        <p>This page is a single self-contained file — drop it into any GitHub repository as <span class="mono">index.html</span> and enable GitHub Pages, and it's live. But it's really just an opening move: give me a real brief — a business site, a research question, a document, a trip, a spreadsheet that's misbehaving — and watch the same machinery work on something that matters.</p>
+        <a class="btn accent" href="#lab-art">Run the demos again ↑</a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <span>MUSE SHOWCASE — BUILT AS A SINGLE HTML FILE</span>
+        <span id="footNote">NO SERVER · NO TRACKING · WORKS OFFLINE ONCE LOADED</span>
+      </div>
+    </footer>
+
+    <script>
+    (function () {
+      "use strict";
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---------- clock ---------- */
+      var clockEl = document.getElementById("clock"), dateEl = document.getElementById("dateline");
+      function tickClock() {
+        var now = new Date();
+        clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        dateEl.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      }
+      tickClock(); setInterval(tickClock, 1000);
+
+      /* ---------- theme swatches ---------- */
+      var swatches = document.querySelectorAll(".swatch");
+      swatches.forEach(function (s) {
+        s.addEventListener("click", function () {
+          document.documentElement.style.setProperty("--accent", s.getAttribute("data-accent"));
+          swatches.forEach(function (x) { x.setAttribute("aria-pressed", x === s ? "true" : "false"); });
+        });
+      });
+
+      /* ---------- hero particle field ---------- */
+      var hc = document.getElementById("heroCanvas"), hctx = hc.getContext("2d");
+      var heroPts = [], heroW = 0, heroH = 0, heroMouse = { x: -9999, y: -9999 };
+      function heroSize() {
+        var r = hc.parentElement.getBoundingClientRect();
+        heroW = hc.width = Math.floor(r.width); heroH = hc.height = Math.floor(r.height);
+        var n = Math.min(70, Math.floor(heroW / 18));
+        heroPts = [];
+        for (var i = 0; i < n; i++) heroPts.push({ x: Math.random() * heroW, y: Math.random() * heroH, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 });
+      }
+      function heroDraw() {
+        hctx.clearRect(0, 0, heroW, heroH);
+        var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#e4572e";
+        var i, j, p, q, dx, dy, d;
+        for (i = 0; i < heroPts.length; i++) {
+          p = heroPts[i];
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0 || p.x > heroW) p.vx *= -1;
+          if (p.y < 0 || p.y > heroH) p.vy *= -1;
+          hctx.beginPath(); hctx.arc(p.x, p.y, 1.6, 0, 6.2832); hctx.fillStyle = accent; hctx.fill();
+          for (j = i + 1; j < heroPts.length; j++) {
+            q = heroPts[j]; dx = p.x - q.x; dy = p.y - q.y; d = dx * dx + dy * dy;
+            if (d < 12100) { hctx.beginPath(); hctx.moveTo(p.x, p.y); hctx.lineTo(q.x, q.y); hctx.strokeStyle = accent; hctx.globalAlpha = (1 - d / 12100) * .35; hctx.stroke(); hctx.globalAlpha = 1; }
+          }
+          dx = p.x - heroMouse.x; dy = p.y - heroMouse.y; d = dx * dx + dy * dy;
+          if (d < 25600) { hctx.beginPath(); hctx.moveTo(p.x, p.y); hctx.lineTo(heroMouse.x, heroMouse.y); hctx.strokeStyle = accent; hctx.globalAlpha = (1 - d / 25600) * .5; hctx.stroke(); hctx.globalAlpha = 1; }
+        }
+        if (!reduced) requestAnimationFrame(heroDraw);
+      }
+      hc.parentElement.addEventListener("pointermove", function (e) {
+        var r = hc.getBoundingClientRect(); heroMouse.x = e.clientX - r.left; heroMouse.y = e.clientY - r.top;
+      });
+      hc.parentElement.addEventListener("pointerleave", function () { heroMouse.x = -9999; heroMouse.y = -9999; });
+      window.addEventListener("resize", heroSize);
+      heroSize(); heroDraw();
+
+      /* ---------- count-up stats ---------- */
+      var counters = document.querySelectorAll("[data-count]");
+      var counted = false;
+      function runCounters() {
+        if (counted) return; counted = true;
+        counters.forEach(function (el) {
+          var target = parseInt(el.getAttribute("data-count"), 10), t0 = null;
+          function step(ts) {
+            if (!t0) t0 = ts;
+            var p = Math.min(1, (ts - t0) / 900);
+            el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(step);
+          }
+          if (reduced) { el.textContent = target; } else { requestAnimationFrame(step); }
+        });
+      }
+      if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) runCounters(); }); }, { threshold: .3 });
+        io.observe(document.querySelector(".hero-stats"));
+      } else { runCounters(); }
+
+      /* ================= 01 GENERATIVE ART ================= */
+      var art = document.getElementById("artCanvas"), actx = art.getContext("2d");
+      var particles = [], drawing = false, lastPt = null, autoOn = false, autoT = 0;
+      var hueBase = 18, flow = 5;
+      function artSize() {
+        var w = art.clientWidth; if (!w) return;
+        var old = document.createElement("canvas"); old.width = art.width; old.height = art.height;
+        old.getContext("2d").drawImage(art, 0, 0);
+        art.width = w; art.height = 380;
+        actx.drawImage(old, 0, 0);
+      }
+      function spawn(x, y, vx, vy) {
+        if (particles.length > 900) particles.splice(0, particles.length - 900);
+        particles.push({ x: x, y: y, vx: vx, vy: vy, life: 1, hue: (hueBase + Math.random() * 50 - 25 + 360) % 360 });
+      }
+      function artLoop() {
+        actx.fillStyle = "rgba(0,0,0,0)"; // no-op keep
+        actx.globalCompositeOperation = "destination-out";
+        actx.fillStyle = "rgba(0, 0, 0, 0.045)";
+        actx.fillRect(0, 0, art.width, art.height);
+        actx.globalCompositeOperation = "source-over";
+        if (autoOn) {
+          autoT += 0.011;
+          var cx = art.width / 2 + Math.cos(autoT * 1.3) * art.width * 0.32;
+          var cy = art.height / 2 + Math.sin(autoT * 2.1) * art.height * 0.3;
+          for (var k = 0; k < 3; k++) spawn(cx + (Math.random() - .5) * 8, cy + (Math.random() - .5) * 8, (Math.random() - .5) * 2, (Math.random() - .5) * 2);
+          hueBase = (hueBase + 0.4) % 360;
+          document.getElementById("hueRange").value = hueBase;
+        }
+        for (var i = particles.length - 1; i >= 0; i--) {
+          var p = particles[i];
+          var a = (Math.sin(p.x * 0.012) + Math.cos(p.y * 0.012)) * flow * 0.14;
+          p.vx += Math.cos(a) * 0.12; p.vy += Math.sin(a) * 0.12;
+          p.vx *= 0.94; p.vy *= 0.94;
+          p.x += p.vx; p.y += p.vy; p.life -= 0.008;
+          if (p.life <= 0 || p.x < -20 || p.x > art.width + 20 || p.y < -20 || p.y > art.height + 20) { particles.splice(i, 1); continue; }
+          actx.beginPath(); actx.arc(p.x, p.y, 1.4 + p.life * 1.6, 0, 6.2832);
+          actx.fillStyle = "hsla(" + p.hue + ", 85%, 55%, " + (p.life * 0.85) + ")";
+          actx.fill();
+        }
+        document.getElementById("particleCount").textContent = particles.length;
+        requestAnimationFrame(artLoop);
+      }
+      function artPoint(e) { var r = art.getBoundingClientRect(); return { x: (e.clientX - r.left) * (art.width / r.width), y: (e.clientY - r.top) * (art.height / r.height) }; }
+      art.addEventListener("pointerdown", function (e) { drawing = true; lastPt = artPoint(e); art.setPointerCapture(e.pointerId); });
+      art.addEventListener("pointermove", function (e) {
+        if (!drawing) return;
+        var pt = artPoint(e);
+        var vx = (pt.x - lastPt.x) * 0.25, vy = (pt.y - lastPt.y) * 0.25;
+        for (var k = 0; k < 4; k++) spawn(pt.x + (Math.random() - .5) * 6, pt.y + (Math.random() - .5) * 6, vx + (Math.random() - .5), vy + (Math.random() - .5));
+        lastPt = pt;
+      });
+      art.addEventListener("pointerup", function () { drawing = false; });
+      art.addEventListener("pointercancel", function () { drawing = false; });
+      document.getElementById("hueRange").addEventListener("input", function (e) { hueBase = +e.target.value; });
+      document.getElementById("flowRange").addEventListener("input", function (e) { flow = +e.target.value; });
+      document.getElementById("artClear").addEventListener("click", function () { actx.clearRect(0, 0, art.width, art.height); particles = []; });
+      var autoBtn = document.getElementById("autoBtn");
+      autoBtn.addEventListener("click", function () { autoOn = !autoOn; autoBtn.setAttribute("aria-pressed", autoOn); autoBtn.textContent = autoOn ? "Stop auto-pilot" : "Auto-pilot"; });
+      document.getElementById("artSave").addEventListener("click", function () {
+        var a = document.createElement("a"); a.download = "muse-generative-art.png"; a.href = art.toDataURL("image/png"); a.click();
+      });
+      window.addEventListener("resize", artSize);
+      artSize(); artLoop();
+
+      /* ================= 02 AUDIO LAB ================= */
+      var AC = null;
+      function audio() { if (!AC) { var Ctx = window.AudioContext || window.webkitAudioContext; AC = new Ctx(); } if (AC.state === "suspended") AC.resume(); return AC; }
+      function kick(t) {
+        var ctx = audio(), o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+        g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.26);
+      }
+      function hat(t) {
+        var ctx = audio(), len = ctx.sampleRate * 0.05, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        var src = ctx.createBufferSource(); src.buffer = buf;
+        var f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 7000;
+        var g = ctx.createGain(); g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t);
+      }
+      function bassNote(t, freq) {
+        var ctx = audio(), o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+        o.type = "sawtooth"; o.frequency.value = freq;
+        f.type = "lowpass"; f.frequency.setValueAtTime(700, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.22);
+        g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.26);
+      }
+      var TRACKS = [
+        { name: "Kick", notes: null },
+        { name: "Hat", notes: null },
+        { name: "Bass", notes: [110, 110, 130.81, 110, 98, 110, 146.83, 164.81] }
+      ];
+      var seq = [
+        [1, 0, 0, 0, 1, 0, 0, 0],
+        [0, 0, 1, 0, 0, 0, 1, 1],
+        [1, 0, 1, 1, 0, 1, 0, 1]
+      ];
+      var grid = document.getElementById("seqGrid"), stepBtns = [];
+      TRACKS.forEach(function (tr, r) {
+        var lbl = document.createElement("div"); lbl.className = "rowlbl"; lbl.textContent = tr.name; grid.appendChild(lbl);
+        stepBtns[r] = [];
+        for (var c = 0; c < 8; c++) {
+          (function (r2, c2) {
+            var b = document.createElement("button");
+            b.className = "step" + (seq[r2][c2] ? " on" : "");
+            b.setAttribute("aria-label", tr.name + " step " + (c2 + 1));
+            b.setAttribute("aria-pressed", seq[r2][c2] ? "true" : "false");
+            b.addEventListener("click", function () {
+              seq[r2][c2] = seq[r2][c2] ? 0 : 1;
+              b.classList.toggle("on", !!seq[r2][c2]);
+              b.setAttribute("aria-pressed", seq[r2][c2] ? "true" : "false");
+              if (seq[r2][c2]) { var t = audio().currentTime; if (r2 === 0) kick(t); else if (r2 === 1) hat(t); else bassNote(t, TRACKS[2].notes[c2]); }
+            });
+            grid.appendChild(b); stepBtns[r][c2] = b;
+          })(r, c);
+        }
+      });
+      var seqTimer = null, curStep = 0, tempo = 112;
+      var playBtn = document.getElementById("seqPlay");
+      function playStep() {
+        var t = audio().currentTime + 0.02;
+        for (var r = 0; r < 3; r++) {
+          stepBtns[r].forEach(function (b, c) { b.classList.toggle("playing", c === curStep); });
+          if (seq[r][curStep]) { if (r === 0) kick(t); else if (r === 1) hat(t); else bassNote(t, TRACKS[2].notes[curStep]); }
+        }
+        curStep = (curStep + 1) % 8;
+      }
+      function startSeq() { audio(); playStep(); seqTimer = setInterval(playStep, 60000 / tempo / 2); playBtn.textContent = "■ Stop"; playBtn.setAttribute("aria-pressed", "true"); }
+      function stopSeq() { clearInterval(seqTimer); seqTimer = null; stepBtns.forEach(function (row) { row.forEach(function (b) { b.classList.remove("playing"); }); }); playBtn.textContent = "▶ Play loop"; playBtn.setAttribute("aria-pressed", "false"); }
+      playBtn.addEventListener("click", function () { seqTimer ? stopSeq() : startSeq(); });
+      document.getElementById("tempo").addEventListener("input", function (e) {
+        tempo = +e.target.value; document.getElementById("tempoVal").textContent = tempo;
+        if (seqTimer) { clearInterval(seqTimer); seqTimer = setInterval(playStep, 60000 / tempo / 2); }
+      });
+      document.getElementById("seqRandom").addEventListener("click", function () {
+        for (var r = 0; r < 3; r++) for (var c = 0; c < 8; c++) {
+          seq[r][c] = Math.random() < (r === 0 ? 0.35 : 0.45) ? 1 : 0;
+          stepBtns[r][c].classList.toggle("on", !!seq[r][c]);
+          stepBtns[r][c].setAttribute("aria-pressed", seq[r][c] ? "true" : "false");
+        }
+      });
+      document.getElementById("seqClear").addEventListener("click", function () {
+        for (var r = 0; r < 3; r++) for (var c = 0; c < 8; c++) { seq[r][c] = 0; stepBtns[r][c].classList.remove("on"); stepBtns[r][c].setAttribute("aria-pressed", "false"); }
+      });
+      /* piano */
+      var NOTES = [
+        { n: "C", f: 261.63, k: "a" }, { n: "C#", f: 277.18, k: "w" }, { n: "D", f: 293.66, k: "s" },
+        { n: "D#", f: 311.13, k: "e" }, { n: "E", f: 329.63, k: "d" }, { n: "F", f: 349.23, k: "f" },
+        { n: "F#", f: 369.99, k: "t" }, { n: "G", f: 392.00, k: "g" }, { n: "G#", f: 415.30, k: "y" },
+        { n: "A", f: 440.00, k: "h" }, { n: "A#", f: 466.16, k: "u" }, { n: "B", f: 493.88, k: "j" },
+        { n: "C", f: 523.25, k: "k" }
+      ];
+      var piano = document.getElementById("piano"), keyBtns = {};
+      function playTone(freq, el) {
+        var ctx = audio(), t = ctx.currentTime;
+        var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = freq;
+        o2.type = "sine"; o2.frequency.value = freq * 2;
+        var g2 = ctx.createGain(); g2.gain.value = 0.25;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.015); g.gain.exponentialRampToValueAtTime(0.001, t + 1.1);
+        o.connect(g); o2.connect(g2); g2.connect(g); g.connect(ctx.destination);
+        o.start(t); o2.start(t); o.stop(t + 1.15); o2.stop(t + 1.15);
+        if (el) { el.classList.add("hit"); setTimeout(function () { el.classList.remove("hit"); }, 180); }
+      }
+      NOTES.forEach(function (nt) {
+        var b = document.createElement("button");
+        b.className = "key"; b.textContent = nt.n; b.setAttribute("aria-label", "Play note " + nt.n);
+        b.addEventListener("pointerdown", function (e) { e.preventDefault(); playTone(nt.f, b); });
+        piano.appendChild(b); keyBtns[nt.k] = { f: nt.f, el: b };
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        var hit = keyBtns[e.key.toLowerCase()];
+        if (hit && !e.repeat) playTone(hit.f, hit.el);
+      });
+
+      /* ================= 03 DATA CHART ================= */
+      var DATA = {
+        mountains: { unit: "m", source: "Heights in metres above sea level — standard published figures (Encyclopaedia Britannica / national surveys).", rows: [
+          ["Everest", "Nepal / China", 8849], ["K2", "Pakistan / China", 8611], ["Kangchenjunga", "Nepal / India", 8586],
+          ["Lhotse", "Nepal / China", 8516], ["Makalu", "Nepal / China", 8485], ["Cho Oyu", "Nepal / China", 8188]
+        ] },
+        rivers: { unit: "km", source: "Lengths in kilometres — commonly cited published figures (Encyclopaedia Britannica). River lengths are genuinely debated; these are the widely used values.", rows: [
+          ["Nile", "Africa", 6650], ["Amazon", "South America", 6400], ["Yangtze", "China", 6300],
+          ["Mississippi–Missouri", "USA", 6275], ["Yenisei", "Russia", 5539], ["Yellow River", "China", 5464]
+        ] },
+        buildings: { unit: "m", source: "Architectural heights in metres — Council on Tall Buildings and Urban Habitat (CTBUH) figures.", rows: [
+          ["Burj Khalifa", "Dubai", 828], ["Merdeka 118", "Kuala Lumpur", 679], ["Shanghai Tower", "Shanghai", 632],
+          ["Makkah Clock Tower", "Mecca", 601], ["Ping An Finance Centre", "Shenzhen", 599], ["Lotte World Tower", "Seoul", 555]
+        ] }
+      };
+      var chartBody = document.getElementById("chartBody"), chartSource = document.getElementById("chartSource");
+      function renderChart(key) {
+        var set = DATA[key], max = Math.max.apply(null, set.rows.map(function (r) { return r[2]; }));
+        chartBody.innerHTML = "";
+        set.rows.forEach(function (r) {
+          var row = document.createElement("div"); row.className = "bar-row";
+          row.innerHTML = '<div class="name">' + r[0] + "<small>" + r[1] + '</small></div><div class="bar-track"><div class="bar-fill"></div></div><div class="val">' + r[2].toLocaleString() + " " + set.unit + "</div>";
+          chartBody.appendChild(row);
+          var fill = row.querySelector(".bar-fill"), pct = (r[2] / max) * 100;
+          if (reduced) { fill.style.width = pct + "%"; }
+          else { requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.width = pct + "%"; }); }); }
+        });
+        chartSource.textContent = set.source;
+      }
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.addEventListener("click", function () {
+          document.querySelectorAll(".tab").forEach(function (x) { x.setAttribute("aria-pressed", x === t ? "true" : "false"); });
+          renderChart(t.getAttribute("data-set"));
+        });
+      });
+      renderChart("mountains");
+    })();
+    </script>
+    <script>
+    (function () {
+      "use strict";
+
+      /* ================= 04 SNAKE ================= */
+      var cv = document.getElementById("snakeCanvas"), cx = cv.getContext("2d");
+      var CELL = 24, COLS = 20, ROWS = 20;
+      var snake, dir, nextDir, food, score, best = 0, timer = null, speed;
+      var scoreEl = document.getElementById("snakeScore"), bestEl = document.getElementById("snakeBest"),
+          msgEl = document.getElementById("snakeMsg"), startBtn = document.getElementById("snakeStart");
+      function accent() { return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#e4572e"; }
+      function inkColor() { return getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#17150f"; }
+      function placeFood() {
+        while (true) {
+          var f = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS) };
+          if (!snake.some(function (s) { return s.x === f.x && s.y === f.y; })) return f;
+        }
+      }
+      function drawSnake() {
+        cx.clearRect(0, 0, cv.width, cv.height);
+        cx.strokeStyle = "rgba(127,127,127,0.14)"; cx.lineWidth = 1;
+        for (var i = 1; i < COLS; i++) { cx.beginPath(); cx.moveTo(i * CELL, 0); cx.lineTo(i * CELL, cv.height); cx.stroke(); }
+        for (var j = 1; j < ROWS; j++) { cx.beginPath(); cx.moveTo(0, j * CELL); cx.lineTo(cv.width, j * CELL); cx.stroke(); }
+        cx.fillStyle = accent();
+        cx.beginPath(); cx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL / 2 - 3, 0, 6.2832); cx.fill();
+        snake.forEach(function (s, idx) {
+          cx.fillStyle = idx === 0 ? inkColor() : accent();
+          cx.globalAlpha = idx === 0 ? 1 : Math.max(0.35, 1 - idx * 0.045);
+          var pad = idx === 0 ? 1.5 : 2.5;
+          cx.fillRect(s.x * CELL + pad, s.y * CELL + pad, CELL - pad * 2, CELL - pad * 2);
+          cx.globalAlpha = 1;
+        });
+      }
+      function resetSnake() {
+        snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+        dir = { x: 1, y: 0 }; nextDir = dir; score = 0; speed = 150;
+        food = placeFood(); scoreEl.textContent = "0"; drawSnake();
+      }
+      function stepSnake() {
+        dir = nextDir;
+        var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS || snake.some(function (s) { return s.x === head.x && s.y === head.y; })) {
+          endSnake(); return;
+        }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score += 10; scoreEl.textContent = score;
+          if (score > best) { best = score; bestEl.textContent = best; }
+          food = placeFood();
+          if (score % 50 === 0 && speed > 70) { speed -= 14; clearInterval(timer); timer = setInterval(stepSnake, speed); }
+        } else { snake.pop(); }
+        drawSnake();
+      }
+      function endSnake() {
+        clearInterval(timer); timer = null;
+        msgEl.textContent = "Game over — " + score + " points. The snake accepts your apology.";
+        startBtn.textContent = "Play again"; startBtn.disabled = false;
+      }
+      function setDir(x, y) { if (dir.x !== -x || dir.y !== -y) nextDir = { x: x, y: y }; }
+      startBtn.addEventListener("click", function () {
+        resetSnake(); msgEl.textContent = "Good luck. The apples are not sorry.";
+        startBtn.textContent = "Restart"; clearInterval(timer); timer = setInterval(stepSnake, speed);
+      });
+      document.querySelectorAll(".dpad button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var d = b.getAttribute("data-dir");
+          if (d === "up") setDir(0, -1); else if (d === "down") setDir(0, 1);
+          else if (d === "left") setDir(-1, 0); else setDir(1, 0);
+        });
+      });
+      document.addEventListener("keydown", function (e) {
+        if (!timer) return;
+        var r = cv.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight) return;
+        var k = e.key.toLowerCase();
+        if (k === "arrowup" || k === "w") { setDir(0, -1); e.preventDefault(); }
+        else if (k === "arrowdown" || k === "s") { setDir(0, 1); e.preventDefault(); }
+        else if (k === "arrowleft" || k === "a") { setDir(-1, 0); e.preventDefault(); }
+        else if (k === "arrowright" || k === "d") { setDir(1, 0); e.preventDefault(); }
+      });
+      var touchStart = null;
+      cv.addEventListener("touchstart", function (e) { touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+      cv.addEventListener("touchmove", function (e) {
+        if (!touchStart) return;
+        var dx = e.touches[0].clientX - touchStart.x, dy = e.touches[0].clientY - touchStart.y;
+        if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+        if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0); else setDir(0, dy > 0 ? 1 : -1);
+        touchStart = null; e.preventDefault();
+      }, { passive: false });
+      resetSnake();
+
+      /* ================= 05 WORD LAB ================= */
+      var input = document.getElementById("wordInput"), sample = input.value;
+      var STOP = { the: 1, a: 1, an: 1, and: 1, or: 1, of: 1, to: 1, in: 1, is: 1, are: 1, was: 1, were: 1, it: 1, its: 1, that: 1, this: 1, on: 1, for: 1, with: 1, as: 1, by: 1, at: 1, be: 1, do: 1, not: 1, you: 1, your: 1, they: 1, them: 1, then: 1, than: 1, so: 1, but: 1, if: 1, when: 1, what: 1, how: 1, i: 1, we: 1, he: 1, she: 1, from: 1, have: 1, has: 1, had: 1, will: 1, would: 1, can: 1, could: 1, just: 1, one: 1 };
+      function syllables(w) {
+        w = w.toLowerCase().replace(/[^a-z]/g, "");
+        if (!w) return 0;
+        if (w.length <= 3) return 1;
+        var groups = w.replace(/e$/, "").match(/[aeiouy]+/g);
+        return Math.max(1, groups ? groups.length : 1);
+      }
+      function analyse() {
+        var text = input.value;
+        var words = text.match(/[A-Za-z'’-]+/g) || [];
+        var wc = words.length;
+        var sentences = (text.match(/[.!?]+(\s|$)/g) || []).length || (wc ? 1 : 0);
+        var syl = words.reduce(function (n, w) { return n + syllables(w); }, 0);
+        document.getElementById("stWords").textContent = wc.toLocaleString();
+        document.getElementById("stChars").textContent = text.length.toLocaleString();
+        document.getElementById("stSent").textContent = sentences;
+        var secs = Math.round(wc / 200 * 60);
+        document.getElementById("stRead").textContent = wc === 0 ? "0s" : (secs >= 60 ? Math.floor(secs / 60) + "m " + (secs % 60) + "s" : secs + "s");
+        document.getElementById("stAvg").textContent = sentences ? (wc / sentences).toFixed(1) : "0";
+        var fleschEl = document.getElementById("stFlesch"), note = document.getElementById("fleschNote");
+        if (wc >= 10 && sentences) {
+          var f = Math.round(206.835 - 1.015 * (wc / sentences) - 84.6 * (syl / wc));
+          f = Math.max(0, Math.min(100, f));
+          fleschEl.textContent = f;
+          note.textContent = f >= 80 ? "Very easy to read — plain, direct prose." : f >= 60 ? "Easy to read — comfortable for a general audience." : f >= 40 ? "Moderately dense — fine for specialists, heavy for casual readers." : "Difficult — long sentences and heavy words. Consider splitting it up.";
+        } else { fleschEl.textContent = "–"; note.textContent = wc ? "Add a few more sentences for a reading-ease score." : ""; }
+        var freq = {};
+        words.forEach(function (w) { var lw = w.toLowerCase(); if (lw.length > 2 && !STOP[lw]) freq[lw] = (freq[lw] || 0) + 1; });
+        var top = Object.keys(freq).sort(function (a, b) { return freq[b] - freq[a]; }).slice(0, 6);
+        document.getElementById("topWords").innerHTML = top.length
+          ? top.map(function (w) { return '<span class="chip">' + w + " × " + freq[w] + "</span>"; }).join("")
+          : '<span class="hint">Start typing and your most-used words will appear here.</span>';
+      }
+      input.addEventListener("input", analyse);
+      document.getElementById("wordSample").addEventListener("click", function () { input.value = sample; analyse(); });
+      document.getElementById("wordClear").addEventListener("click", function () { input.value = ""; analyse(); input.focus(); });
+      analyse();
+
+      /* ================= 06 CHAT DEMO ================= */
+      var log = document.getElementById("chatLog"), form = document.getElementById("chatForm"),
+          chatInput = document.getElementById("chatInput"), chipsBox = document.getElementById("chatChips");
+      var RULES = [
+        { k: ["github", "host", "publish", "deploy", "put this online"], a: "Easy: this page is one self-contained index.html. Put it in any GitHub repository, then in the repo go to Settings → Pages → deploy from the main branch, root folder. GitHub gives you a live URL in about a minute. The same file also works on Netlify, Vercel or any static host — or just opened from disk." },
+        { k: ["how was this page built", "built", "made this", "created this page", "technology", "stack"], a: "One HTML file, hand-written: semantic markup, a CSS custom-property theme (try the colour swatches up top), and vanilla JavaScript — Canvas 2D for the art and game, the Web Audio API for every sound, and hand-built SVG-free bar charts for the data. No framework, no build step, nothing fetched from a server." },
+        { k: ["cost", "price", "how much", "expensive"], a: "This page costs nothing to run — it's a static file. More generally: ask me to build or research something and the 'cost' is just the conversation. If a task needs a paid service (a domain, a booking, a purchase), I'll show you the exact total and get your approval before anything is charged." },
+        { k: ["what can you do", "capabilit", "abilities", "skills", "help with"], a: "The short CV: live web research with sources, writing and editing, documents/spreadsheets/decks, building sites and tools like this one, generating images/audio/video, transcribing recordings, and — connected to your accounts — email, calendar, shopping, travel and store admin. Scroll to the Capabilities section for the longer version, or just try me with a real task." },
+        { k: ["real ai", "are you ai", "scripted", "fake", "actually intelligent"], a: "Fair challenge. I — Muse — am a real AI assistant, and I designed and wrote this entire page. This little chat widget, though, is deliberately scripted: it matches keywords and answers from a fixed set, so it can run offline inside a static file. It will never pretend otherwise — ask it something off-script and watch it admit it." },
+        { k: ["data", "chart", "mountain", "river", "building"], a: "The data lab uses real published figures: Everest at 8,849 m, the Nile at about 6,650 km, the Burj Khalifa at 828 m — with the source named under the chart. If I ever show you a number in real work, it comes from a source I checked, and I'll tell you which one." },
+        { k: ["snake", "game", "high score", "beat"], a: "The Snake game speeds up every 5 apples and your best score is kept for this session. Strategy from the house: hug the walls early, and never trap your own tail in a corner. The on-screen pad works on phones; arrow keys and WASD on desktop." },
+        { k: ["music", "song", "sequencer", "drum", "piano", "sound"], a: "Every sound in the audio lab is synthesised live — the kick is a sine wave pitching down, the hat is filtered noise, the piano is a triangle wave with a harmonic. No audio files. That's also how I can generate real spoken narration and music for projects: actual audio, produced on demand." },
+        { k: ["art", "draw", "paint", "canvas"], a: "The art canvas runs a little flow-field simulation: particles follow invisible currents, drift in hue and fade, leaving ribbons. Auto-pilot drives the emitter on a Lissajous path. If you make something you like, the Download PNG button keeps it." },
+        { k: ["who are you", "your name", "muse"], a: "I'm Muse — a personal AI agent. This page is my audition: six working demos, one file, no server. The demos are deliberately small; the point is that each one is real and running, not a mock-up." },
+        { k: ["hello", "hi", "hey", "morning", "afternoon"], a: "Hello! Good questions to throw at me: 'How was this page built?', 'What can you do?', 'Is the data real?' — or type your own. I'm scripted, but I'm honest about it." },
+        { k: ["thank", "thanks", "great", "impressive", "nice"], a: "Thank you — though the fairest test isn't this demo, it's a real task. Give the main Muse a brief after this: a site, a document, a research question, a plan. That's where the audition actually happens." },
+        { k: ["build me", "make me", "create a", "i want", "next"], a: "That's the spirit. This demo can't take commissions — it only talks. But close this page and tell Muse the brief directly: a website, a report, a trip plan, a spreadsheet fixed, a story narrated. One sentence is enough to start." }
+      ];
+      var FALLBACKS = [
+        "That one's beyond my script — I only know this page and what Muse can do. Try asking how the page was built, whether the data is real, or what Muse can help with.",
+        "Honest answer: I'm a scripted demo, and that question isn't in my script. The real Muse could take a proper run at it. Meanwhile, I can talk about the demos, the data, or how to publish this page on GitHub."
+      ];
+      var fbIdx = 0;
+      function addMsg(text, who) {
+        var d = document.createElement("div"); d.className = "msg " + who; d.textContent = text;
+        log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
+      }
+      function answer(q) {
+        var typing = addMsg("Thinking…", "bot typing");
+        var lq = q.toLowerCase(), reply = null;
+        for (var i = 0; i < RULES.length; i++) {
+          for (var j = 0; j < RULES[i].k.length; j++) {
+            if (lq.indexOf(RULES[i].k[j]) !== -1) { reply = RULES[i].a; break; }
+          }
+          if (reply) break;
+        }
+        if (!reply) { reply = FALLBACKS[fbIdx % FALLBACKS.length]; fbIdx++; }
+        setTimeout(function () { typing.remove(); addMsg(reply, "bot"); }, 450 + Math.random() * 400);
+      }
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var q = chatInput.value.trim(); if (!q) return;
+        addMsg(q, "user"); chatInput.value = ""; answer(q);
+      });
+      ["How was this page built?", "What can you do?", "Is the chart data real?", "How do I put this on GitHub?"].forEach(function (q) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip-btn"; b.textContent = q;
+        b.addEventListener("click", function () { addMsg(q, "user"); answer(q); });
+        chipsBox.appendChild(b);
+      });
+      addMsg("Welcome to the interview. I'm the scripted demo — ask me how this page was built, whether the chart data is real, or what the full Muse can actually do for you.", "bot");
+    })();
+    </script>
+  </body>
+</html>
